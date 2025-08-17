@@ -11,3 +11,4 @@ export const connectDB = async () => {
         console.log("Mongo connection error:", error)
     }
 }
+export default connectDB;
