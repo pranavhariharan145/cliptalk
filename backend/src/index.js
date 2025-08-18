@@ -7,6 +7,7 @@ import connectDB from "./lib/db.js"
 const app = express();
 dotenv.config()
 const PORT = process.env.PORT
+app.use(express.json())
 
 //Creating routes for authentication
 app.use("/api/auth", authRoutes)
