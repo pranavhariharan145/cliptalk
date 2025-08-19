@@ -41,7 +41,7 @@ export const signup = async (req, res) => {
             )
         }
         else {
-            res.status(400).json({ message: "invalid user data" })
+            return res.status(401).json({ message: "invalid user data" })
         }
     }
     catch (error) {
@@ -50,45 +50,47 @@ export const signup = async (req, res) => {
     }
 
 }
-export const login = async(req, res) => {
-    res.send("login route")
+export const login = async (req, res) => {
     // we will be checking whether the user is valid to login by checking the values in database
     const { email, password } = req.body
     try {
         const user = await User.findOne({ email })
-        if(!user)
-        {
-            res.status(500).json({message: "Invalid Credentials"})
+        if (!user) {
+            res.status(500).json({ message: "Invalid credentials" })
         }
 
-        const isCorrect = await bcrypt.compare(password,user.password)
-        if(!isCorrect)
-        {
-            res.status(500).json({message: "Invalid Credentials"})
+        const isCorrect = await bcrypt.compare(password, user.password)
+        if (!isCorrect) {
+            res.status(500).json({ message: "Invalid Credentials" })
         }
 
         generateToken(user._id, res)
 
         res.status(200).json({
-            _id: newUser._id,
-            fullName: newUser.fullName,
-            email: newUser.email,
-            profilepic: newUser.profilepic
+            _id: user._id,
+            fullName: user.fullName,
+            email: user.email,
+            profilepic: user.profilepic
         })
-        
+
     }
-    catch(error)
-    {
+    catch (error) {
         console.log("error in signup controller", error.message);
         res.status(500).json({ message: "Internal server error" })
     }
 
-
-
-
-
 }
 export const logout = (req, res) => {
-    res.send("logout route")
+    // clearing the cookies
+    try {
+        res.cookie("jwt", "", { maxAge: 0 })
+        res.status(200).json({ message: "Successfully signed out" })
+    }
+
+    catch (error) {
+        console.log("error in signup controller", error.message);
+        res.status(500).json({ message: "Internal server error" })
+    }
+
 }
 
